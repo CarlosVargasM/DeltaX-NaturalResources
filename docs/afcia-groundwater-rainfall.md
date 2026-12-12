@@ -1,0 +1,20 @@
+# Integración de lluvias y aguas subterráneas — AFCIA
+Fecha: 2026-12-06. Alcance: El Salvador, Perú y República Dominicana. No se crea otro repositorio.
+## Fuentes y estado
+- El Salvador: ASA SIHI (https://www.asa.gob.sv/asa-lanza-sistema-de-informacion-hidrica-del-pais/); MARN SIMIH (https://srt.snet.gob.sv/simih/public/app/1/pozosmonitoreo); OPAMSS capas 5 y 6 consultables en ArcGIS, campos públicos limitados a identificador y geometría, cobertura metropolitana; no se confirmó conteo de entidades. Capas de recarga 10, 15–18 del mismo servicio. ASA registra profundidad, caudal y niveles en permisos (https://innovation.asa.gob.sv/subterraneas-nuevas/); acceso masivo no confirmado.
+- Perú: ANA inventario y Observatorio (https://snirh.ana.gob.pe/ObservatorioSNIRH/), catálogo WMS https://www.idep.gob.pe/wms/wms_ana1.html ; endpoint ws_Pozos no accesible desde sesión de investigación; verificar WFS/descarga y términos. SENAMHI https://www.gob.pe/institucion/senamhi/pages/9313-conocer-los-datos-hidrometeorologicos-del-peru.
+- República Dominicana: IGN/BRGM https://yaquedelsur.ign.gob.do/ (cuenca, recarga y calidad, horizonte 2055); INDRHI https://indrhi.gob.do/investigacion-hidrogeologica-2/ (solicitud técnica); inventario masivo nacional pendiente.
+- Comparables: CHIRPS v3 https://www.chc.ucsb.edu/data/chirps3 (0.05°), GPM https://gpm.nasa.gov/data/imerg (0.1°), FAO WaPOR global 300 m https://www.fao.org/in-action/remote-sensing-for-water-productivity/wapor-data/en, ERA5-Land 9 km. No extrapolar a resolución parcelaria ficticia.
+- Metodología FAO-56 https://www.fao.org/aquastat/en/data-analysis/irrig-water-use/irrig-water-requirement/; USGS WTF https://water.usgs.gov/ogw/gwrp/methods/wtf/; referente de visualización https://terrafunded.com/wells/methodology.
+## Esquema y controles
+Entidades: well (fuente, identificador, geometría, CRS, precisión, tipo, estado, profundidad total, intervalo filtrante, acuífero, uso), observation (well_id, fecha, profundidad al agua, datum, estático/dinámico, caudal, método, calidad), water_right (vigencia, volumen, caudal, acceso), climate_grid (periodo, fuente, resolución, lluvia, ETo), aquifer (geometría, geología, recarga, incertidumbre), farm_budget (polígono interno, cultivo, periodo, demanda, oferta verificada, déficit).
+Mantener fuente y fecha, versión, unidad, checksum, licencia y estado observado/modelado/no disponible en cada registro. Distinguir caudal de prueba, recomendado, autorizado y efectivamente extraído. No considerar un pozo cercano como oferta. No sumar recarga y lluvia como fuentes independientes; no atribuir variación piezométrica a lluvia sin controlar extracción. No publicar direcciones o titulares; verificar licencias antes de redistribuir.
+## Motor inicial
+water_core.py: auditoría de metadatos y conteos OPAMSS; balance preliminar FAO-56 y recarga WTF condicionada. python -m unittest -v; python water_core.py audit. No se han descargado registros reales ni ejecutado un piloto validado. Los ejemplos de pruebas son sintéticos.
+## Próximas etapas de implementación
+1. Descargar inventarios originales, contar entidades y pozos únicos, auditar faltantes por campo y cobertura; preservar originales privados.
+2. Integrar datos DeltaX-Climate (histórico/actual/pronóstico) por polígono y cuenca con resolución nativa; calibrar con estaciones.
+3. Modelar balance diario de suelo y recarga por acuífero, contrastar series piezométricas, validar fuera de muestra por región y tiempo; reportar intervalos.
+4. Asociar derechos, accesibilidad, infraestructura, calidad, bombeo y demanda de todos los cultivos; no inventar oferta.
+5. Piloto San Carlos Dos 10 ha usando geometría registrada en DeltaX (sin solicitar archivo al usuario). Mostrar lluvia mensual, ET, demanda, pozos conocidos, suministro verificado o desconocido, déficit si calculable. No presentar diciembre 2026 completo antes de fin de mes.
+6. Plataforma ES/EN con mapa 2D, pozos por tipo, acuíferos y lluvia, perfiles 3D solo si hay profundidad y datum; exportación CSV/GeoJSON de resultados autorizados, fechas y metadatos. Integración con Forecast, Risk y WFP.

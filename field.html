@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeltaX | Balance hídrico agrícola</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+<script type="module" src="water-sources-ui.mjs"></script>
+</head>
+<body data-project="Water" data-columns="parcela,periodo,ha,precipitacion_efectiva_mm,eto_mm,kc,eficiencia_pct,fuente">
+<main>
+<header><img class="torogoz" src="torogoz.png" alt="Torogoz DeltaX"><div class="brand">Delta<span>X</span></div><h1>Balance hídrico agrícola</h1></header>
+<form>
+<p>Usa valores acumulados en el mismo período. El cálculo estima el déficit climático del cultivo sin considerar reservas de suelo.</p>
+<div class="controls">
+<label>País<select id="country"><option>El Salvador</option><option>República Dominicana</option><option>Perú</option><option>Panamá</option></select></label>
+<label>Archivo de campo<input type="file" id="file" accept=".csv,text/csv" required></label>
+<button>Analizar</button>
+</div>
+<p>CSV UTF-8 separado por comas, con punto decimal. Encabezados <code>parcela,periodo,ha,precipitacion_efectiva_mm,eto_mm,kc,eficiencia_pct,fuente</code>.</p>
+<p>Opcional: <code>pozo_id,aporte_pozo_m3,volumen_autorizado_periodo_m3,fuente_pozo</code>. El volumen autorizado debe corresponder a la asignación de la parcela durante el período. No se supone disponibilidad por la sola existencia del pozo.</p>
+</form>
+<section aria-label="Resultados">
+<output aria-live="polite">Selecciona un archivo para comenzar.</output>
+<div class="scroll"><table hidden><thead></thead><tbody></tbody></table></div>
+<p><button id="download" disabled>Exportar resultados CSV</button></p>
+</section>
+<section aria-labelledby="rain-title">
+<h2 id="rain-title">Precipitaciones históricas — NASA POWER</h2>
+<p>Consulta remota de estimaciones diarias de precipitación total. No equivale a precipitación efectiva del cultivo.</p>
+<div class="controls">
+<label>Longitud<input id="rain-lon" type="number" step="any"></label>
+<label>Latitud<input id="rain-lat" type="number" step="any"></label>
+<label>Desde<input id="rain-start" type="date"></label>
+<label>Hasta<input id="rain-end" type="date"></label>
+<button id="rain-query" type="button">Consultar precipitaciones</button>
+<button id="rain-export" type="button" disabled>Exportar serie</button>
+</div>
+<output id="rain-status" aria-live="polite"></output>
+<div class="scroll"><table><thead><tr><th>Fecha</th><th>Precipitación total (mm)</th></tr></thead><tbody id="rain-days"></tbody></table></div>
+</section>
+<section aria-labelledby="well-title"><h2 id="well-title">Fuentes oficiales de pozos y aguas subterráneas</h2><p>Referencias según el país seleccionado. Un inventario o mapa no acredita disponibilidad, calidad ni derecho de extracción.</p><ul id="well-sources"></ul></section>
+</main>
+</body>
+</html>

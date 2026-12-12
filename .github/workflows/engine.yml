@@ -1,0 +1,16 @@
+name: Water engine verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -v
+      - run: node --test tests/*.test.mjs
+      - run: node --check water.mjs
+      - run: node --input-type=module -e "import {fetchRain} from './water-sources.mjs';let r=await fetchRain({lat:13.64,lon:-88.79,start:'2025-01-01',end:'2025-01-07'});if(r.valid!==r.expected)throw Error('Serie incompleta');console.log(r.total_mm,r.valid,r.retrieved_at)"
