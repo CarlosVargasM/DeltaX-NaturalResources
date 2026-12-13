@@ -1,0 +1,1 @@
+import {step} from './engine.mjs';import assert from 'node:assert/strict';let r=step([0,0,0,0],[0,0,0,0],20,5,1,2);assert.ok(Math.abs(r.h.reduce((a,b)=>a+b,0)+r.infiltrated-.08)<1e-9);assert.ok(r.h.every(x=>x>=0));
