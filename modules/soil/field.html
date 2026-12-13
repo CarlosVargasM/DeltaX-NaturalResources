@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeltaX | Monitoreo de suelos</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body data-project="Soil" data-columns="sitio,ph,humedad_pct,carbono_pct">
+<main>
+<header><img class="torogoz" src="torogoz.png" alt="Torogoz DeltaX"><div class="brand">Delta<span>X</span></div><h1>Monitoreo de suelos</h1></header>
+<form>
+<p>pH de 0 a 14. Humedad y carbono orgánico en porcentaje.</p>
+<div class="controls">
+<label>País<select id="country"><option>El Salvador</option><option>República Dominicana</option><option>Perú</option></select></label>
+<label>Archivo de campo<input type="file" id="file" accept=".csv,text/csv" required></label>
+<label>Referencia de la fuente (opcional)<input id="source-reference" maxlength="240"></label>
+<label>Fecha de los datos (opcional)<input type="date" id="source-date"></label>
+<button>Analizar</button>
+</div>
+<p>CSV UTF-8 separado por comas, con punto decimal. Encabezados <code>sitio,ph,humedad_pct,carbono_pct</code>.</p>
+</form>
+<section aria-label="Resultados">
+<output aria-live="polite">Selecciona un archivo para comenzar.</output>
+<div class="scroll"><table hidden><thead></thead><tbody></tbody></table></div>
+<p><button id="download" disabled>Exportar resultados CSV</button> <button id="receipt" disabled>Descargar ficha de trazabilidad</button></p>
+</section>
+</main>
+</body>
+</html>
