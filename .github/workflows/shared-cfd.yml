@@ -1,0 +1,20 @@
+name: Execute shared DeltaX CFD
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Simulated seconds (max 300)
+        type: number
+        default: 30
+      scenario_json:
+        description: Optional non-sensitive scenario JSON; empty uses controlled case
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  simulation:
+    uses: CarlosVargasM/DeltaX-ClimateIntelligence/.github/workflows/cfd-runtime.yml@c65d130a486a526a562a0d3c3e27949c5f43195d
+    with:
+      seconds: ${{ inputs.seconds }}
+      scenario_json: ${{ inputs.scenario_json }}
