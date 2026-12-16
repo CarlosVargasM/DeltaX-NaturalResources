@@ -10,25 +10,31 @@ DOI = "10.15780/G2JQ0P"
 def asset_url(day):
     return f"{BASE}/{day:%Y/%m/%d}/chirps-v3.0.rnl.{day:%Y.%m.%d}.tif"
 
-def sample_day(day, lon, lat):
-    """Read WFP CHIRPS3 RNL from EarthEngine only, preserving independent WFP provenance."""
-    import os,json
-    from urllib.parse import urlencode,urljoin
+STATIC_ROOT="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/shared-satellite-archive/data/"
+def sample_day(day,lon,lat):
+    """Read the exact WFP/UCSB product from centrally published data, never a provider."""
+    import json
     from urllib.request import urlopen
-    if not -180 <= lon < 180 or not -60 < lat < 60:
-        raise ValueError("coordinates outside product coverage")
-    out={"date":day.isoformat(),"rain_mm":None,"source":SOURCE,"doi":DOI,
-         "resolution_deg":0.05,"asset_url":asset_url(day),"status":"unavailable",
-         "location_method":"native_pixel_point","release_status":"not_verified",
-         "archive_source":"DeltaX-EarthEngine"}
-    base=os.environ.get("DELTAX_EARTHENGINE_API")
-    if not base:
-        out["error"]="DeltaX-EarthEngine archive not configured";return out
-    endpoint=urljoin(base.rstrip("/")+"/","api/satellite/chirps3-rnl")
+    if not -180<=lon<180 or not -60<lat<60:raise ValueError("coordinates outside product coverage")
+    out={"date":day.isoformat(),"rain_mm":None,"source":SOURCE,"doi":DOI,"resolution_deg":0.05,
+         "asset_url":asset_url(day),"status":"unavailable","location_method":"native_pixel_point",
+         "release_status":"not_verified","archive_source":"DeltaX-EarthEngine"}
+    def read(name):
+        url=STATIC_ROOT+name
+        with urlopen(url) as response:
+            if response.geturl()!=url:raise ValueError("Unexpected archive redirect")
+            return json.load(response)
     try:
-        with urlopen(endpoint+"?"+urlencode({"day":day.isoformat(),"lon":lon,"lat":lat})) as response:
-            result=json.load(response)
-        if result.get("archive_source")!="DeltaX-EarthEngine" or result.get("source")!=SOURCE or result.get("date")!=day.isoformat():
+        manifest=read("availability.json")
+        if manifest.get("source")!="DeltaX-EarthEngine":raise ValueError("Unexpected archive source")
+        entry=manifest.get("chirps3_rnl",{})
+        # Only a centrally published exact-product response for this point/date is eligible.
+        import hashlib
+        key=hashlib.sha256(json.dumps([day.isoformat(),float(lon),float(lat)],separators=(",",":")).encode()).hexdigest()
+        if entry.get("status")!="available" or key not in entry.get("point_queries",[]):
+            out["error"]=entry.get("reason","Exact CHIRPS3 RNL point not archived");return out
+        result=read("chirps3-rnl/"+key+".json")
+        if result.get("archive_source")!="DeltaX-EarthEngine" or result.get("source")!=SOURCE or result.get("date")!=day.isoformat() or result.get("lon")!=lon or result.get("lat")!=lat:
             raise ValueError("Unexpected source provenance")
         out.update(result)
     except Exception as exc:out["error"]=str(exc)
