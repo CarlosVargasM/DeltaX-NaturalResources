@@ -11,33 +11,27 @@ def asset_url(day):
     return f"{BASE}/{day:%Y/%m/%d}/chirps-v3.0.rnl.{day:%Y.%m.%d}.tif"
 
 def sample_day(day, lon, lat):
-    """Native pixel point estimate; not a farm measurement or polygon average."""
+    """Read WFP CHIRPS3 RNL from EarthEngine only, preserving independent WFP provenance."""
+    import os,json
+    from urllib.parse import urlencode,urljoin
+    from urllib.request import urlopen
     if not -180 <= lon < 180 or not -60 < lat < 60:
         raise ValueError("coordinates outside product coverage")
-    import rasterio
-    from pyproj import Transformer
-    url = asset_url(day)
-    out = {"date":day.isoformat(),"rain_mm":None,"source":SOURCE,
-           "doi":DOI,"resolution_deg":0.05,"asset_url":url,
-           "status":"unavailable","location_method":"native_pixel_point",
-           "release_status":"not_verified"}
+    out={"date":day.isoformat(),"rain_mm":None,"source":SOURCE,"doi":DOI,
+         "resolution_deg":0.05,"asset_url":asset_url(day),"status":"unavailable",
+         "location_method":"native_pixel_point","release_status":"not_verified",
+         "archive_source":"DeltaX-EarthEngine"}
+    base=os.environ.get("DELTAX_EARTHENGINE_API")
+    if not base:
+        out["error"]="DeltaX-EarthEngine archive not configured";return out
+    endpoint=urljoin(base.rstrip("/")+"/","api/satellite/chirps3-rnl")
     try:
-        with rasterio.open(url) as ds:
-            x,y=Transformer.from_crs("EPSG:4326",ds.crs,always_xy=True).transform(lon,lat)
-            if not (ds.bounds.left <= x < ds.bounds.right and ds.bounds.bottom < y <= ds.bounds.top):
-                out["status"]="outside_raster"
-                return out
-            value=next(ds.sample([(x,y)],masked=True))[0]
-            if not getattr(value,"mask",False):
-                v=float(value)
-                if isfinite(v) and v>=0 and v!=ds.nodata:
-                    out.update(rain_mm=v,status="gridded_estimate")
-                else:
-                    out["status"]="nodata"
-            else:
-                out["status"]="nodata"
-    except Exception as exc:
-        out["error"]=str(exc)
+        with urlopen(endpoint+"?"+urlencode({"day":day.isoformat(),"lon":lon,"lat":lat})) as response:
+            result=json.load(response)
+        if result.get("archive_source")!="DeltaX-EarthEngine" or result.get("source")!=SOURCE or result.get("date")!=day.isoformat():
+            raise ValueError("Unexpected source provenance")
+        out.update(result)
+    except Exception as exc:out["error"]=str(exc)
     return out
 
 def monthly_summary(year, month, records, as_of):
