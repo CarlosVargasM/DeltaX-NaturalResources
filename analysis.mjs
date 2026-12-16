@@ -26,3 +26,6 @@ export function analyze(input) {
         rows, summary: rows.length + ' balances por parcela y período',
     };
 }
+
+// Soil storage is used only when measured for the same parcel and period.
+export function storageAdjustedBalance(row){const base=analyze([row]).rows[0];const s=row.soilStorage;if(!s)return {base,adjusted:null,status:'Sin cambio de almacenamiento acreditado'};if(s.parcel!==base[0]||s.period!==base[1]||typeof s.source!=='string'||!s.source.trim()||![s.initialMm,s.finalMm].every(v=>Number.isFinite(v)&&v>=0))throw Error('Almacenamiento sin evidencia comparable');const change=s.finalMm-s.initialMm;const net=Math.max(0,base[4]-base[3]+change);const gross=net*10*base[2]*100/Number(row.eficiencia_pct);return {base,adjusted:{changeMm:change,netMm:net,grossM3:gross,...balanceWithSupply(gross,wellSupply(row,0)),source:s.source},status:'Balance con cambio de almacenamiento declarado; no incluye otros flujos no acreditados'}}
