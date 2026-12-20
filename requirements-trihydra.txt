@@ -1,0 +1,1 @@
+trihydra @ git+https://github.com/tara-nnum/TriHydrA.git@5742ea09bdc457c51930a01e674a2cfec7be9382
