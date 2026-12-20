@@ -7,6 +7,7 @@ on:
       - 'test_trihydra_adapter.py'
       - 'requirements-trihydra.txt'
       - 'atlantis_benchmark.py'
+      - 'ordinal_flow_benchmark.py'
       - '.github/workflows/code-for-earth-check.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +21,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest test_streamflow_qc test_trihydra_adapter -v
+      - name: Run independent ordinal water-level diagnostic
+        run: python ordinal_flow_benchmark.py
   upstream-trihydra:
     runs-on: ubuntu-latest
     steps:
