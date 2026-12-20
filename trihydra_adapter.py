@@ -31,7 +31,7 @@ def run(rows, station_id):
     series=pd.Series({pd.Timestamp(d):q for d,q in observations.items()},dtype=float).sort_index()
     # Keep negative readings for detection by upstream QC; no imputation.
     series=series.reindex(pd.date_range(series.index.min(),series.index.max(),freq="D"))
-    result=run_trihydra(series,station_id=station_id,unit="m3/s",config={"run":{"layers":{"run_layer1":True,"run_layer2":False,"run_layer3":False,"run_comparison":False}}})
+    result=run_trihydra(series,station_id=station_id,unit="m3/s",config={"run":{"layers":{"run_layer1":True,"run_layer2":False,"run_comparison":False}}})
     return {"station_id":station_id,"method":"TriHydrA upstream 0.5.2 / Layer 1","days":len(series),
             "nonmissing":int(series.notna().sum()),"summary":json.loads(result.summary.to_json(orient="records")),"status":"screening_not_diagnosis"}
 
