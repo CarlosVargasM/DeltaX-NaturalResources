@@ -6,6 +6,7 @@ on:
       - 'trihydra_adapter.py'
       - 'test_trihydra_adapter.py'
       - 'requirements-trihydra.txt'
+      - 'atlantis_benchmark.py'
       - '.github/workflows/code-for-earth-check.yml'
   workflow_dispatch:
 permissions:
@@ -42,3 +43,31 @@ jobs:
           assert result["days"]==45 and result["nonmissing"]==44 and result["summary"]
           print(json.dumps(result,ensure_ascii=False))
           PY
+
+  upstream-atlantis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch verified original text source only
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/c4e-methods"
+          mkdir -p "$root"
+          fetch_source() {
+            mkdir -p "$(dirname "$root/$2")"
+            curl --fail --silent --show-error --location --retry 3 "https://raw.githubusercontent.com/$1" -o "$root/$2"
+            test "$(git hash-object "$root/$2")" = "$3"
+          }
+          fetch_source 'opageo/atlantis/9371dc4fc421949caf9a2a8eb03e5fb962872820/src/atlantis/archive/grid.py' 'grid.py' '23bf7ce52dfa1fd5274c8c19dfda010b23f28fdf'
+          fetch_source 'opageo/atlantis/9371dc4fc421949caf9a2a8eb03e5fb962872820/src/atlantis/layers/aggregation.py' 'aggregation.py' '69906db9269eee73b1eb656a574709c6e72e9c4b'
+          fetch_source 'opageo/atlantis/9371dc4fc421949caf9a2a8eb03e5fb962872820/src/atlantis/validation/checker.py' 'checker.py' 'c0303215e5b767dfe1e04120d21e3f39a334a497'
+      - name: Install numerical dependencies
+        run: python -m pip install numpy==1.26.4
+      - name: Run original numeric component benchmarks
+        run: python atlantis_benchmark.py "$RUNNER_TEMP/c4e-methods"
