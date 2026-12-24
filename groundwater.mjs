@@ -5,8 +5,7 @@ export function wellSupply(row,i){
     if(fields.every(k=>!row[k]))return {id:'',usable:null,source:'',status:'Sin datos de aporte autorizado'};
     const id=label(row,'pozo_id',i),source=label(row,'fuente_pozo',i);
     const measured=number(row,'aporte_pozo_m3',i),authorized=number(row,'volumen_autorizado_periodo_m3',i);
-    if(measured>authorized)throw Error('Aporte supera volumen autorizado asignado a la parcela y período, registro '+(i+1));
-    return {id,usable:measured,source,status:'Aporte declarado; verificar respaldo y autorización'};
+    return {id,usable:measured,source,status:measured>authorized?'Aporte supera volumen autorizado en '+(measured-authorized)+' m³; balance físico, no autorización legal':'Aporte declarado; verificar respaldo y autorización'};
 }
 export function balanceWithSupply(gross,supply){
     if(!Number.isFinite(gross)||gross<0)throw Error('Riego bruto inválido');
