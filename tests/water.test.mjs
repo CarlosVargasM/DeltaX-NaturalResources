@@ -9,7 +9,7 @@ test('water balance and absent groundwater stay distinct',()=>{
 test('groundwater contribution and authorized volume',()=>{
  const w={...row,pozo_id:'P',aporte_pozo_m3:'1000',volumen_autorizado_periodo_m3:'1500',fuente_pozo:'fixture'};
  const r=analyze([w]).rows[0];assert.equal(r[9],1000);assert.equal(r[10],50);assert.equal(r[11],1000);
- assert.throws(()=>analyze([{...w,aporte_pozo_m3:'1600'}]),/supera/);
+ const excess=analyze([{...w,aporte_pozo_m3:'1600'}]).rows[0];assert.equal(excess[9],1600);assert.equal(excess[11],400);assert.match(excess[13],/supera volumen autorizado en 100/);
  assert.throws(()=>analyze([row,row]),/duplicado/);
 });
 test('precipitation series preserves missing days',()=>{
