@@ -14,3 +14,20 @@ jobs:
       - run: node --test tests/*.test.mjs
       - run: node --check water.mjs
       - run: node --input-type=module -e "import {fetchRain} from './water-sources.mjs';let r=await fetchRain({lat:13.64,lon:-88.79,start:'2025-01-01',end:'2025-01-07'});if(r.valid!==r.expected)throw Error('Serie incompleta');console.log(r.total_mm,r.valid,r.retrieved_at)"
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {loadMaster,context} from './cooperative-context.mjs';
+          import {loadMaster as soilMaster} from './modules/soil/cooperative-context.mjs';
+          import {fetchRain} from './water-sources.mjs';
+          assert.equal(soilMaster,loadMaster);
+          const rows=await loadMaster();
+          assert.equal(rows.length,28);
+          for(const row of rows){const c=context(row);assert.ok(Number.isFinite(c.lat)&&Number.isFinite(c.lon),row.id);}
+          const r=await fetchRain({lat:13.64,lon:-88.79,start:'2020-01-01',end:'2026-12-24'});
+          assert.equal(r.expected,2550);
+          assert.equal(r.days.length,r.expected);
+          assert.equal(new Set(r.days.map(d=>d.date)).size,r.expected);
+          assert.ok(r.valid>0);
+          console.log(JSON.stringify({territories:rows.length,expected:r.expected,valid:r.valid,missing:r.expected-r.valid,total:r.total_mm,queries:r.queries}));
+          JS
