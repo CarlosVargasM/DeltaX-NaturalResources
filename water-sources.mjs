@@ -14,7 +14,7 @@ export const waterSources=Object.freeze({
 export function rainQuery({lon,lat,start,end}){
  if([lon,lat].some(v=>v==null||String(v).trim()===''||!Number.isFinite(Number(v)))||Math.abs(Number(lon))>180||Math.abs(Number(lat))>90)throw Error('Coordenadas inválidas');
  for(const d of [start,end])if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw Error('Fecha inválida');
- if(start>end||(Date.parse(end)-Date.parse(start))/86400000>366)throw Error('Selecciona un período de hasta 367 días');
+ if(start>end)throw Error('Fecha inicial posterior a fecha final');
  const q=new URL('https://power.larc.nasa.gov/api/temporal/daily/point');
  for(const [k,v] of Object.entries({parameters:'PRECTOTCORR',community:'AG',longitude:Number(lon),latitude:Number(lat),start:start.replaceAll('-',''),end:end.replaceAll('-',''),format:'JSON'}))q.searchParams.set(k,String(v));
  return q.href;
@@ -31,7 +31,15 @@ export function summarizeRain(data,start,end){
  return {days,valid,expected:days.length,total_mm:valid===days.length?total:null,partial_mm:valid?total:null};
 }
 export async function fetchRain(options,fetcher=fetch){
- const query=rainQuery(options),response=await fetcher(query,{signal:AbortSignal.timeout(30000)});
- if(!response.ok)throw Error('NASA POWER HTTP '+response.status);
- return {...summarizeRain(await response.json(),options.start,options.end),query,retrieved_at:new Date().toISOString(),source:'NASA POWER PRECTOTCORR'};
+ const query=rainQuery(options),queries=[],values={};
+ for(let t=Date.parse(options.start);t<=Date.parse(options.end);){
+  const last=Math.min(t+366*86400000,Date.parse(options.end));
+  const url=rainQuery({...options,start:new Date(t).toISOString().slice(0,10),end:new Date(last).toISOString().slice(0,10)});
+  const response=await fetcher(url,{signal:AbortSignal.timeout(30000)});
+  if(!response.ok)throw Error('NASA POWER HTTP '+response.status);
+  const data=await response.json(),part=data?.properties?.parameter?.PRECTOTCORR;
+  if(!part||typeof part!=='object')throw Error('Respuesta NASA POWER inválida');
+  Object.assign(values,part);queries.push(url);t=last+86400000;
+ }
+ return {...summarizeRain({properties:{parameter:{PRECTOTCORR:values}}},options.start,options.end),query,queries,retrieved_at:new Date().toISOString(),source:'NASA POWER PRECTOTCORR'};
 }
