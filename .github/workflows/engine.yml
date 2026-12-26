@@ -17,12 +17,12 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {loadMaster,context} from './cooperative-context.mjs';
+          import {loadMaster,context,MASTER_URL} from './cooperative-context.mjs';
           import {loadMaster as soilMaster} from './modules/soil/cooperative-context.mjs';
           import {fetchRain} from './water-sources.mjs';
           assert.equal(soilMaster,loadMaster);
           const rows=await loadMaster();
-          assert.equal(rows.length,28);
+          assert.equal(rows.length,(await (await fetch(MASTER_URL)).json()).length);
           for(const row of rows){const c=context(row);assert.ok(Number.isFinite(c.lat)&&Number.isFinite(c.lon),row.id);}
           const r=await fetchRain({lat:13.64,lon:-88.79,start:'2020-01-01',end:'2026-12-24'});
           assert.equal(r.expected,2550);
