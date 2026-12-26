@@ -16,5 +16,5 @@ water_core.py: auditoría de metadatos y conteos OPAMSS; balance preliminar FAO-
 2. Integrar datos DeltaX-Climate (histórico/actual/pronóstico) por polígono y cuenca con resolución nativa; calibrar con estaciones.
 3. Modelar balance diario de suelo y recarga por acuífero, contrastar series piezométricas, validar fuera de muestra por región y tiempo; reportar intervalos.
 4. Asociar derechos, accesibilidad, infraestructura, calidad, bombeo y demanda de todos los cultivos; no inventar oferta.
-5. Piloto San Carlos Dos 10 ha usando geometría registrada en DeltaX (sin solicitar archivo al usuario). Mostrar lluvia mensual, ET, demanda, pozos conocidos, suministro verificado o desconocido, déficit si calculable. No presentar diciembre 2026 completo antes de fin de mes.
+5. Aplicación por territorio con la geometría del maestro de DeltaX-MRV (sin solicitar archivo al usuario). Mostrar lluvia mensual, ET, demanda, pozos conocidos, suministro verificado o desconocido, déficit si calculable. No presentar diciembre 2026 completo antes de fin de mes.
 6. Plataforma ES/EN con mapa 2D, pozos por tipo, acuíferos y lluvia, perfiles 3D solo si hay profundidad y datum; exportación CSV/GeoJSON de resultados autorizados, fechas y metadatos. Integración con Forecast, Risk y WFP.
