@@ -1,7 +1,7 @@
 name: Integrated modules offline checks
 on:
   push:
-    branches: ['integration/natural-resources']
+    branches: ['main', 'integration/natural-resources']
   workflow_dispatch:
 permissions:
   contents: read
