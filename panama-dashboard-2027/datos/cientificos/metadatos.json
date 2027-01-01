@@ -1,0 +1,34 @@
+{
+ "esquema": "deltax.tabla-cientifica.v1",
+ "fecha": "2027-01-01",
+ "tablas": {
+  "openlandmap_perfil.csv": {
+   "titulo": "Suelo a 250 metros en seis profundidades",
+   "tipo": "mapa global",
+   "filas": 1008,
+   "fuente": "OpenLandMap; DeltaX-EarthEngine, resultado 17985705025",
+   "periodo": "Mapa único, sin fecha",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "variable": "sand y clay %, fc % de agua a capacidad de campo, density g/cm³, ph en agua, soc g/kg",
+    "profundidad_cm": "capa según OpenLandMap",
+    "media": "media de los píxeles",
+    "minimo": "menor",
+    "maximo": "mayor",
+    "pixeles": "píxeles con valor"
+   },
+   "control_de_calidad": "Mínimo, máximo y número de píxeles; no hay análisis de suelo que lo confirme",
+   "notas": null,
+   "licencia": "CC BY-SA 4.0",
+   "programa": "datos_recuperados.py",
+   "actualizacion": "Cuando OpenLandMap publique versión",
+   "la_pueden_leer": [
+    "DeltaX-AI",
+    "DeltaX-CoffeeProbability",
+    "DeltaX-ImpactModels"
+   ],
+   "bytes": 33050,
+   "sha256": "75326036cafdbacf54fd53fb31f9178faed1cde289bd98490de2a2f7de12d263"
+  }
+ }
+}

@@ -1,0 +1,22 @@
+[
+ {
+  "archivo": "consumo/agua_suelo.py",
+  "bytes": 2303,
+  "sha256": "8b33b0362318bcb881d66d675f3bd4bc4c6812c35ae68e5dd3ccbb3ce8571af3"
+ },
+ {
+  "archivo": "datos/cientificos/README.md",
+  "bytes": 676,
+  "sha256": "3e945869fff57fe9fb6ebd20ae2278ae83a00d33eeb3716d06f4a01454591f14"
+ },
+ {
+  "archivo": "datos/cientificos/metadatos.json",
+  "bytes": 1142,
+  "sha256": "757e44da83d8788e82594168346f388afd7f5026bdd104f3032e47c19870713b"
+ },
+ {
+  "archivo": "datos/cientificos/openlandmap_perfil.csv",
+  "bytes": 33050,
+  "sha256": "75326036cafdbacf54fd53fb31f9178faed1cde289bd98490de2a2f7de12d263"
+ }
+]
