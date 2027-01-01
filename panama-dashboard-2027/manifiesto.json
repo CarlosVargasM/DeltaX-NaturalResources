@@ -1,0 +1,40 @@
+{
+ "fecha": "2027-01-01",
+ "archivos": [
+  {
+   "archivo": "LICENCIA-DATOS.md",
+   "bytes": 470,
+   "sha256": "aabb3ba78db9417ac4355a4c99adda64c9f5a030fbfe5ef7fb352b89e43d5e92"
+  },
+  {
+   "archivo": "consumo/README.md",
+   "bytes": 447,
+   "sha256": "ad45f219b0c379640c6945582d4e1d866766f623b2d99b92cf7a52d8dc1798b9"
+  },
+  {
+   "archivo": "datos/caudal.json",
+   "bytes": 352094,
+   "sha256": "00a2de3027bd7d1e4699665ad066f09abbf5cd5ec345f7e6665a8fd7bcf45148"
+  },
+  {
+   "archivo": "datos/rio_tramos.json",
+   "bytes": 12768,
+   "sha256": "e3195a15a37cb38cdca2414cfc50f89ef31cc2e81bdf44962eafe9f9d6055277"
+  },
+  {
+   "archivo": "programas/caudal_crecidas.py",
+   "bytes": 2352,
+   "sha256": "aa2280ec79b5a761a9b64dd33f984dade35a2f527c3df7cdb4090001fda1106f"
+  },
+  {
+   "archivo": "programas/caudal_geoglows.py",
+   "bytes": 2383,
+   "sha256": "eb0390193dea245f55056d1f175111ac308f15e8fe943e149c01e2ef10a571f9"
+  },
+  {
+   "archivo": "programas/caudal_tramos.py",
+   "bytes": 1729,
+   "sha256": "1656b0cdd130a11037ecd41e3f98cb25d2064dde229a3da343f14c724d7ea6f1"
+  }
+ ]
+}
