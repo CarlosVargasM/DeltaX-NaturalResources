@@ -6,13 +6,13 @@
  },
  {
   "archivo": "datos/cientificos/README.md",
-  "bytes": 1060,
-  "sha256": "7b3a8995762d973b0c885624d690e627acdd10926be6f28bd3f714858aa2ec79"
+  "bytes": 1789,
+  "sha256": "6ec5e50fa7afa776dadf63253daf5c93ebe6bed48e0af41e7063c4f8ad9e7415"
  },
  {
   "archivo": "datos/cientificos/metadatos.json",
-  "bytes": 1758,
-  "sha256": "28e9ac1f3239d1652fcc1806756c4799738a0ff4e7f55a1879f50c9a6f87e914"
+  "bytes": 1828,
+  "sha256": "ab02eed749cfaa8755c54032f8ac577264e0b9be28c476d60e8bf9a9c8bd94c7"
  },
  {
   "archivo": "datos/cientificos/openlandmap_perfil.csv",
